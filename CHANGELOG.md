@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.4.0](https://github.com/edlsh/pi-cua/compare/v0.3.1...v0.4.0) (2026-12-04)
+
+
+### Features
+
+* support native toolExposure via options, env, or pi-cua.json ([4cfd5f1](https://github.com/edlsh/pi-cua/commit/4cfd5f1a11f73c53bd64660677a47edcb7a369be))
+
 ## [0.3.1](https://github.com/edlsh/pi-cua/compare/v0.3.0...v0.3.1) (2026-11-28)
 
 
