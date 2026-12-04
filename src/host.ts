@@ -14,11 +14,14 @@ export interface DesktopResult {
   isError?: boolean;
 }
 
+export type DesktopToolExposure = "direct" | "model-only" | "codemode" | "deferred" | "hidden";
+
 export interface DesktopTool {
   name: string;
   label: string;
   description: string;
   parameters: Record<string, unknown>;
+  exposure?: DesktopToolExposure;
   annotations?: { readOnlyHint: boolean; destructiveHint: boolean; idempotentHint: boolean; openWorldHint: boolean };
   execute(id: string, input: unknown, signal: AbortSignal | undefined, onUpdate: unknown, ctx: DesktopContext): Promise<DesktopResult>;
 }

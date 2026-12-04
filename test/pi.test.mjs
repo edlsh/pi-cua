@@ -1,5 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
+import { writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { createAgentSession, SessionManager } from "@earendil-works/pi-coding-agent";
 import { getCurrentSystemPrompt, validateToolArguments } from "@earendil-works/pi-ai";
@@ -10,6 +11,26 @@ test("pi discovers the package and its tools without a local loader", async () =
     const { extensions, errors } = loader.getExtensions();
     assert.deepEqual(errors, []);
     assert.equal(extensions.flatMap(extension => [...extension.tools.keys()]).filter(name => name === "desktop_observe").length, 1);
+  });
+});
+
+test("pi-cua.json toolExposure registers desktop tools with deferred exposure", async () => {
+  await withLoader([root], async (loader, dir) => {
+    writeFileSync(join(dir, "pi-cua.json"), JSON.stringify({ toolExposure: "deferred" }));
+    const prev = process.env.PI_CODING_AGENT_DIR;
+    process.env.PI_CODING_AGENT_DIR = dir;
+    try {
+      await loader.reload();
+      const { extensions, errors } = loader.getExtensions();
+      assert.deepEqual(errors, []);
+      const tools = extensions.find(extension => extension.tools.has("desktop_observe")).tools;
+      for (const name of ["desktop_observe", "desktop_act", "desktop_driver"]) {
+        assert.equal(tools.get(name).definition.exposure, "deferred", name);
+      }
+    } finally {
+      if (prev === undefined) delete process.env.PI_CODING_AGENT_DIR;
+      else process.env.PI_CODING_AGENT_DIR = prev;
+    }
   });
 });
 
