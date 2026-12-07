@@ -12,11 +12,21 @@ export async function withLoader(paths, work) {
   const loader = new DefaultResourceLoader({ cwd: dir, agentDir: dir, settingsManager,
     noExtensions: true, noSkills: true, noPromptTemplates: true, noThemes: true,
     additionalExtensionPaths: [...paths, join(root, "test/fixtures/pi-provider.mjs")] });
+  // The extension reads its profile and exposure from the process, not the SDK loader.
+  const saved = { PI_CODING_AGENT_DIR: process.env.PI_CODING_AGENT_DIR, PI_CUA_TOOL_EXPOSURE: process.env.PI_CUA_TOOL_EXPOSURE };
   try {
+    process.env.PI_CODING_AGENT_DIR = dir;
+    delete process.env.PI_CUA_TOOL_EXPOSURE;
     await loader.reload();
     assert.deepEqual(loader.getExtensions().errors, []);
     await work(loader, dir, settingsManager);
-  } finally { await rm(dir, { recursive: true, force: true }); }
+  } finally {
+    for (const [key, value] of Object.entries(saved)) {
+      if (value === undefined) delete process.env[key];
+      else process.env[key] = value;
+    }
+    await rm(dir, { recursive: true, force: true });
+  }
 }
 
 export async function withSession(work) {
