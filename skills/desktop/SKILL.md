@@ -29,6 +29,11 @@ Prefer `set_value` for text fields, dropdowns, sliders, and steppers, `menu` for
 background by default; pass `delivery="foreground"` if refused), and `hotkey` for shortcuts; give an editing chord
 such as cmd+a the field's `index` so it lands there.
 
+In a native app with an embedded WebKit form, use `type` by index for empty text fields. An AX value write can
+change the previously focused field; check each field's returned value before submitting. For a closed popup,
+an indexed `key` with the option's first letter can select it without opening a menu. Check the full option label.
+If a slider ignores `set_value`, take a window screenshot, drag the thumb, and read the value before adjusting it.
+
 ## Screenshots
 
 The element tree is cheap text; screenshots are not. Request `screenshot=true` only when layout or
