@@ -61,7 +61,7 @@
     "darwin"
   ],
   "dependencies": {
-    "@edlsh/cua-core": "^0.2.1"
+    "@edlsh/cua-core": "^0.2.2"
   },
   "peerDependencies": {
     "@earendil-works/pi-coding-agent": "*"
