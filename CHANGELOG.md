@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.4.1](https://github.com/edlsh/pi-cua/compare/v0.4.0...v0.4.1) (2026-12-12)
+
+
+### Bug Fixes
+
+* **deps:** require cua-core 0.2.3 for stable desktop targets and secure input redaction ([a32fa58](https://github.com/edlsh/pi-cua/commit/a32fa58cc8cf8302f5bfbe2c0cd3fcf85f5f4604))
+
 ## [0.4.0](https://github.com/edlsh/pi-cua/compare/v0.3.1...v0.4.0) (2026-12-07)
 
 
