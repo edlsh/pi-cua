@@ -27,7 +27,10 @@ export interface DesktopTool {
 }
 
 export interface PromptEvent {
-  systemPromptOptions?: { promptGuidelines: string[] };
+  systemPromptOptions?: {
+    promptGuidelines: string[];
+    toolGuidelines?: Record<string, string[]>;
+  };
 }
 
 export interface DesktopAPI {
