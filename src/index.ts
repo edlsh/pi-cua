@@ -29,6 +29,8 @@ function readToolExposureFromConfig(agentDir: string): DesktopToolExposure | und
   }
 }
 
+const DESKTOP_TOOL_NAMES = ["desktop_observe", "desktop_act", "desktop_driver"] as const;
+
 export const DESKTOP_PROMPT = "For native macOS apps and windows, use desktop_observe and desktop_act (pi-cua), not AppleScript or shell UI scripting. Loop: desktop_observe action=state (use query to find a control) → desktop_act by [N] index, batching steps → read the returned state. Request screenshots only when the element tree is not enough.";
 
 export function sessionLabel(sessionId: string, profile = process.env.PI_PROFILE || "default"): string {
@@ -42,8 +44,19 @@ const BASE_ADAPTER: DesktopHostAdapter = {
   defaultAgentDirHost: "pi",
   connectionSymbol: "pi-cua.cua-driver",
   desktopPrompt: DESKTOP_PROMPT,
+  // Attach to toolGuidelines so Pi emits desktop guidance only when a desktop tool is declared
+  // (active initially or loaded mid-run via tool_search). Fall back on hosts without toolGuidelines.
   appendSystemPrompt(event: PromptEvent, lines: string[]): undefined {
-    event.systemPromptOptions?.promptGuidelines.push(...lines);
+    const options = event.systemPromptOptions;
+    if (!options) return undefined;
+    if (options.toolGuidelines) {
+      for (const name of DESKTOP_TOOL_NAMES) {
+        const existing = options.toolGuidelines[name] ?? [];
+        options.toolGuidelines[name] = [...existing, ...lines.filter(line => !existing.includes(line))];
+      }
+    } else {
+      options.promptGuidelines.push(...lines);
+    }
     return undefined;
   },
   hasSessionSwitch: false,

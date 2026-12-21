@@ -330,22 +330,30 @@ test("context pruning keeps the two newest desktop screenshots and leaves other 
   expect(await emit("context", { messages: messages.slice(1) })).toBeUndefined();
 });
 
-test("the prompt nudge joins Pi's turn guidelines, and /desktop never turns stray words into prompts or toggles", async () => {
+test("the prompt nudge attaches to toolGuidelines (with fallback), and /desktop never turns stray words into prompts or toggles", async () => {
   const { emit, command, sent, notices } = load();
-  // Pi renders a string prompt from per-turn options: the nudge joins its guidelines and nothing replaces the prompt.
   const nudged = async () => {
-    const turn = { systemPrompt: "base", systemPromptOptions: { promptGuidelines: ["existing"] } };
+    const turn = { systemPrompt: "base", systemPromptOptions: { promptGuidelines: ["existing"], toolGuidelines: {} as Record<string, string[]> } };
     expect(await emit("before_agent_start", turn)).toBeUndefined();
-    return turn.systemPromptOptions.promptGuidelines;
+    return turn.systemPromptOptions;
   };
 
-  expect(await nudged()).toEqual(["existing", expect.stringContaining("desktop_observe")]);
+  const first = await nudged();
+  expect(first.promptGuidelines).toEqual(["existing"]);
+  expect(first.toolGuidelines.desktop_observe).toEqual([expect.stringContaining("desktop_observe")]);
+  expect(first.toolGuidelines.desktop_act).toEqual(first.toolGuidelines.desktop_observe);
+  expect(first.toolGuidelines.desktop_driver).toEqual(first.toolGuidelines.desktop_observe);
+  // Hosts without toolGuidelines still receive the fallback promptGuidelines.
+  const legacy = { systemPrompt: "base", systemPromptOptions: { promptGuidelines: ["existing"] } };
+  expect(await emit("before_agent_start", legacy)).toBeUndefined();
+  expect(legacy.systemPromptOptions.promptGuidelines).toEqual(["existing", expect.stringContaining("desktop_observe")]);
+
   for (const stray of ["off", "stauts", "Rename the Finder window's selected file to notes.txt", "jev"]) {
     await command(stray);
     expect(notices.at(-1)).toContain("Usage: /desktop");
   }
   expect(sent).toEqual([]);
-  expect(await nudged()).toHaveLength(2);
+  expect((await nudged()).toolGuidelines.desktop_observe).toHaveLength(1);
 });
 
 test("a step reports the windows it opened, which the returned state does not show", async () => {
