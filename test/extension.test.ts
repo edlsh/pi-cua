@@ -28,7 +28,7 @@ mock.module("@trycua/cua-driver", () => ({
     const pidAtConnect = driverPid;
     return {
       isAvailable: () => driverAvailable,
-      metadata: async () => ({ driverVersion: versionAtConnect, contractVersion: "0.9.0", pid: pidAtConnect }),
+      metadata: async () => ({ driverVersion: versionAtConnect, contractVersion: "0.12.0", pid: pidAtConnect }),
       listToolsJson: async () => JSON.stringify({ tools: listedTools }),
       callTool: async (tool: string, json: string) => {
         const args = JSON.parse(json);
@@ -260,19 +260,18 @@ test("app targets ignore hidden helper windows and list candidates when still am
 });
 
 test("verify fails the call only when the driver disproves a predicate", async () => {
-  handlers.get_window_state = () => stateReply([{ role: "AXWindow" }]);
+  let complete = false;
+  handlers.get_window_state = () => {
+    const reply = stateReply([{ role: "AXWindow" }]);
+    Object.assign(reply.json, { elements_complete: complete });
+    return reply;
+  };
   handlers.press_key = () => ({ json: {} });
   const { run } = load();
-  const act = () => run("desktop_act", { app: "Notes", steps: [{ op: "key", key: "tab" }], verify: [{ role: "AXButton", label: "Save", enabled: true }, { window_exists: true }], observe: false });
+  const act = () => run("desktop_act", { app: "Notes", steps: [{ op: "key", key: "tab" }], verify: [{ role: "AXButton", label: "Save", enabled: true }, { window_exists: true }], verify_timeout_ms: 0, observe: false });
 
-  handlers.verify_state = () => ({ json: { status: "unknown" }, text: "verify_state: unknown" });
   expect((await act()).isError).toBeUndefined();
-  expect(calls.find(call => call.tool === "verify_state")!.args.expect).toEqual([
-    { element: { selector: { role: "AXButton", label_contains: "Save" }, exists: true, enabled: true } },
-    { window: { exists: true } },
-  ]);
-
-  handlers.verify_state = () => ({ json: { status: "unsatisfied" }, text: "verify_state: unsatisfied" });
+  complete = true;
   expect((await act()).isError).toBe(true);
 });
 
@@ -280,12 +279,12 @@ test("a cold launch waits for the app's first window and targets it in later ste
   let polls = 0;
   handlers.launch_app = () => ({ text: "Launched", json: { pid: 42, windows: [] } });
   handlers.list_windows = args => ++polls < 3 ? { json: { windows: [] } } : { json: { windows: [window({ pid: args.pid, window_id: 420, app_name: "Calculator" })] } };
-  handlers.hotkey = () => ({ json: {} });
+  handlers.press_key = () => ({ json: {} });
   const { run } = load();
 
   const result = await run("desktop_act", { steps: [{ op: "launch", bundle_id: "com.apple.calculator" }, { op: "hotkey", keys: ["cmd", "n"] }], observe: false });
   expect(result.text).toContain("target pid=42 window_id=420");
-  expect(calls.find(call => call.tool === "hotkey")!.args).toMatchObject({ pid: 42, window_id: 420 });
+  expect(calls.find(call => call.tool === "press_key")!.args).toMatchObject({ pid: 42, window_id: 420 });
 });
 
 test("rendered state hides secure field values and folds the menu bar", async () => {
@@ -543,7 +542,7 @@ test("launch targets a unique visible window rather than a returned helper windo
   const { run } = load();
   const result = await run("desktop_act", { steps: [{ op: "launch", name: "Notes" }, { op: "hotkey", keys: ["cmd", "n"] }], observe: false });
   expect(result.isError).toBeUndefined();
-  expect(calls.find(call => call.tool === "hotkey")!.args.window_id).toBe(420);
+  expect(calls.find(call => call.tool === "press_key")!.args.window_id).toBe(420);
 });
 
 // Re-encoding shells out to /usr/bin/sips, so this one needs a real Mac.
@@ -602,7 +601,7 @@ test("hotkey can focus an element first, so editing chords land in that field", 
   await run("desktop_observe", { action: "state", pid: 10, window_id: 100 });
   const result = await run("desktop_act", { steps: [{ op: "hotkey", keys: ["cmd", "a"], index: 1, delivery: "foreground" }], observe: false });
   expect(result.isError).toBeUndefined();
-  const hotkey = calls.find(call => call.tool === "hotkey")!.args;
+  const hotkey = calls.find(call => call.tool === "press_key")!.args;
   expect(hotkey.element_token).toMatch(/:1$/);
   expect(hotkey.delivery_mode).toBe("foreground");
 });
@@ -855,7 +854,7 @@ test("desktop_act auto-diffs against the last full snapshot, updates element tok
   expect(calls.filter(c => c.tool === "get_window_state").at(-1)!.args.since).toBeUndefined();
 });
 
-test("newer driver step fields (menu delivery, from_zoom, drag button/steps, key x/y, launch isolation, clipboard file_path) and /desktop health_report work", async () => {
+test("newer driver step fields (menu delivery, drag button/steps, key x/y, launch isolation, clipboard file_path) and /desktop health_report work", async () => {
   handlers.invoke_menu = () => ({ json: { effect: "confirmed" } });
   handlers.click = () => ({ json: { effect: "confirmed" } });
   handlers.drag = () => ({ json: { effect: "unverifiable" } });
@@ -876,8 +875,8 @@ test("newer driver step fields (menu delivery, from_zoom, drag button/steps, key
     pid: 10, window_id: 100, observe: false,
     steps: [
       { op: "menu", path: ["File", "Save"], delivery: "foreground" },
-      { op: "click", x: 10, y: 20, from_zoom: true },
-      { op: "drag", from: [1, 2], to: [3, 4], button: "right", steps: 12, from_zoom: true },
+      { op: "click", x: 10, y: 20 },
+      { op: "drag", from: [1, 2], to: [3, 4], button: "right", steps: 12 },
       { op: "key", key: "return", x: 50, y: 60 },
       { op: "clipboard", file_path: "/tmp/demo.txt" },
       { op: "launch", bundle_id: "com.apple.Notes", creates_new_application_instance: true, additional_arguments: ["--clean"] },
@@ -885,8 +884,8 @@ test("newer driver step fields (menu delivery, from_zoom, drag button/steps, key
   });
   expect(acted.isError).toBeUndefined();
   expect(calls.find(c => c.tool === "invoke_menu")!.args).toMatchObject({ path: ["File", "Save"], delivery_mode: "foreground" });
-  expect(calls.find(c => c.tool === "click")!.args).toMatchObject({ x: 10, y: 20, from_zoom: true });
-  expect(calls.find(c => c.tool === "drag")!.args).toMatchObject({ button: "right", steps: 12, from_zoom: true });
+  expect(calls.find(c => c.tool === "click")!.args).toMatchObject({ x: 10, y: 20 });
+  expect(calls.find(c => c.tool === "drag")!.args).toMatchObject({ button: "right", steps: 12 });
   expect(calls.find(c => c.tool === "press_key")!.args).toMatchObject({ key: "return", x: 50, y: 60 });
   expect(calls.find(c => c.tool === "clipboard_write")!.args).toEqual({ file_path: "/tmp/demo.txt", session: "pi-default-abc-123" });
   expect(calls.find(c => c.tool === "launch_app")!.args).toMatchObject({ bundle_id: "com.apple.Notes", creates_new_application_instance: true, additional_arguments: ["--clean"] });

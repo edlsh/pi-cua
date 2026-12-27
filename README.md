@@ -8,7 +8,7 @@ This package was renamed from `pi-desktop` and is published on npm as `@edlsh/pi
 
 - `desktop_observe`: `windows`, `apps`, `state` (element tree with `[N]` indices), `screenshot`, `desktop`, `permissions`.
 - `desktop_act`: up to 20 batched steps (`click`, `type`, `set_value`, `key`, `hotkey`, `scroll`, `drag`, `menu`, `launch`, `focus`, `resize`, `clipboard`, `wait`), optional `verify` predicates, and a fresh state afterwards.
-- `desktop_driver`: direct access to other cua-driver tools such as `zoom`, `page`, and `browser_*`. The session label is set by pi-cua; `args.session` is refused.
+- `desktop_driver`: direct access to other cua-driver tools such as `hover`, `run_steps`, and `browser_cdp`. The session label is set by pi-cua; `args.session` is refused.
 - `/desktop`: status only, never a toggle: driver version, permissions, this conversation's session, and JEV. Anything other than the subcommands below shows usage; it is never sent to the agent as a prompt.
 - `/desktop jev on|off`: JEV targeting for this conversation, off by default. While on, `desktop_act` click/double_click/right_click/type/set_value/scroll steps accept `target: "Save button in the toolbar"` instead of `index`. The `typesafe-ai/jev` model (Vercel AI Gateway) or `typesafe/jev-1.14.0` (Cloudflare Workers AI) picks the control from a fresh walk and acts only at confidence ≥ 0.5; otherwise the step fails with the top candidates while keeping the walk's indices intact. Controls whose label looks destructive (delete, send, buy, …) are never clicked by target; the agent must pass the index. Credentials resolve from env (`AI_GATEWAY_API_KEY`, or `CLOUDFLARE_ACCOUNT_ID` + `CLOUDFLARE_API_KEY` with optional `CUA_JEV_CLASSIFIER=workers-ai`), `<agentDir>/cua.json` using `"!command"` resolvers (`jevApiKey`, `cloudflareAccountId`, `cloudflareApiKey`, `jevClassifier`), or `createDesktopExtension` options. If the classifier service refuses for billing or key reasons (HTTP 402, 401, or 403), the step fails with `jev_unavailable` and JEV turns itself off with a notice. Privacy: control labels and visible row text of the target window are sent to the configured JEV provider; the menu bar, secure/password fields, disabled controls, and typed text-field values (including multi-line text areas) are not.
 - `/desktop reset`: ends this conversation's driver sessions and clears element indices.
@@ -25,7 +25,7 @@ cua-driver ends sessions after 5 idle minutes (this conversation's label and the
 
 ## Setup
 
-Requires Pi 1.x on Node 22.19 or newer. The oldest Pi version tested in CI is 1.5.0. Install `CuaDriver.app` in `/Applications` with `/bin/bash -c "$(curl -fsSL https://cua.ai/driver/install.sh)"`. If `/desktop` reports that the daemon is older than the SDK, run `cua-driver update --apply`.
+Requires Pi 1.x on Node 22.19 or newer. The oldest Pi version tested in CI is 1.5.0. Requires CuaDriver.app 0.87, because the driver SDK refuses an app with a different contract version. Install `CuaDriver.app` in `/Applications` with `/bin/bash -c "$(curl -fsSL https://cua.ai/driver/install.sh)"`. If `/desktop` reports that the daemon is older than the SDK, run `cua-driver update --apply`.
 
 The first desktop call starts the daemon with `open -n -g -a CuaDriver --args serve` if needed. If startup fails, the call returns `driver_unavailable`. Run `cua-driver permissions grant` once and grant `CuaDriver.app` Accessibility and Screen Recording permissions. Until then calls fail with `permissions_pending`. Check with `desktop_observe action=permissions` or `/desktop`.
 
