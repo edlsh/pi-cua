@@ -54,11 +54,10 @@ newest desktop screenshots stay in context.
 
 ## Advanced
 
-`desktop_driver` calls other cua-driver tools directly, with snake_case arguments: `zoom` to magnify part of a
-screenshot (then pass `from_zoom=true` to `click`/`drag` in `desktop_act`), `run_steps` for driver-side role/name
-targeting with per-step `wait_for`/`expect`, `run_script` for sandboxed JS loops/branches over `cua`, `agent_display`
-for a virtual display off the user's screen, `health_report`, `get_guide`, `page` for legacy browser DOM,
-`clipboard_read`, `get_screen_size`, and recording. Use `desktop_act` for normal input. Session-management and host
+`desktop_driver` calls other cua-driver tools directly, with snake_case arguments: `hover` to move the
+pointer over a control, `run_steps` for an ordered batch of exact driver calls, `agent_display` for a virtual display
+off the user's screen, `health_report`, `get_browser_state`/`browser_prepare`/`browser_cdp` for a Chromium tab,
+`clipboard_read`, and recording. Use `desktop_act` for normal input. Session-management and host
 installer/configuration tools are blocked, and the session label is set for you.
 
 ## JEV targeting
