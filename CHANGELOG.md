@@ -1,5 +1,16 @@
 # Changelog
 
+## [0.5.0](https://github.com/edlsh/pi-cua/compare/v0.4.1...v0.5.0) (2026-12-27)
+
+
+### ⚠ BREAKING CHANGES
+
+* requires CuaDriver.app 0.87. from_zoom is no longer accepted on click and drag steps.
+
+### Features
+
+* support CUA driver 0.87 ([6b796cb](https://github.com/edlsh/pi-cua/commit/6b796cb77c255f706c9e7181f6a812b2d4ec7ef8))
+
 ## [0.4.1](https://github.com/edlsh/pi-cua/compare/v0.4.0...v0.4.1) (2026-12-12)
 
 
