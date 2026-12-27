@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.5.1](https://github.com/edlsh/pi-cua/compare/v0.5.0...v0.5.1) (2026-12-27)
+
+
+### Performance Improvements
+
+* gate desktop prompt guidelines on tool activation ([c710c3b](https://github.com/edlsh/pi-cua/commit/c710c3bb44cc7d82099b9a0c82c05d8edf53e78e))
+
 ## [0.5.0](https://github.com/edlsh/pi-cua/compare/v0.4.1...v0.5.0) (2026-12-27)
 
 
