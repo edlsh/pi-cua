@@ -5,7 +5,7 @@
     "": {
       "name": "@edlsh/pi-cua",
       "dependencies": {
-        "@edlsh/cua-core": "^0.3.0",
+        "@edlsh/cua-core": "^0.3.1",
       },
       "devDependencies": {
         "@earendil-works/pi-ai": "1.10.0",
@@ -81,7 +81,7 @@
 
     "@earendil-works/pi-tui": ["@earendil-works/pi-tui@1.10.0", "", { "dependencies": { "get-east-asian-width": "1.6.0", "marked": "18.0.11", "marked-cjk-friendly": "0.1.2" } }, "sha512-EGXnXCExtIJ8Zl0VjSyeFz64rJ7Zu4Myheknr53R2AsfcPOrnoKbC1NlrNFK5H92B8S9SInXbOQVCMOWcsPIdg=="],
 
-    "@edlsh/cua-core": ["@edlsh/cua-core@0.3.0", "", { "dependencies": { "@trycua/cua-driver": "0.87.0", "zod": "4.6.7" } }, "sha512-zAuOCNQFVZwEWfYUEFt5VokHlFY4BpGQB+qUsQ5IlOgSwemhFbWzRke11GLYIR1ucSmTsadPe+FVStgbZE1pCg=="],
+    "@edlsh/cua-core": ["@edlsh/cua-core@0.3.1", "", { "dependencies": { "@trycua/cua-driver": "0.87.0", "zod": "4.6.7" } }, "sha512-+ZzJRI5iaBcMuBrx/BG+58pb67XPqGA1ks3LWuyNClX2ZP0yr338juQkPYIU5lZXQlewE2EYUxLo93FAmQelzA=="],
 
     "@emnapi/runtime": ["@emnapi/runtime@1.11.3", "", { "dependencies": { "tslib": "^2.4.0" } }, "sha512-Xz4Tpyki7XyrpbUK1jR1AhdAdaXyhhY4lZ3neLodmhpuWfy2PAQN5B46sAiU4liOXGLkHypn/qU+jvfWSCYYLA=="],
 
