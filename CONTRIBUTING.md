@@ -13,9 +13,9 @@ Dependency lifecycle scripts are not needed for these checks. Commit `bun.lock`
 when intentionally updating dependencies.
 
 Pi supplies its own coding agent at runtime and recommends `"*"` for that peer.
-CI tests Pi 1.5.0 and the version pinned for development. The `minimatch`
+CI tests Pi 1.5.0 and the version pinned for development. The `semver`
 override applies only when installing this checkout as the root project.
-Remove the `minimatch` override when Pi pins a version that fixes GHSA-3924-r96c-gp9w.
+Remove the `semver` override when Pi pins a version that fixes GHSA-rfgr-cjwv-66j6.
 
 ## Verification
 
